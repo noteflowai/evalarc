@@ -231,6 +231,23 @@ pass rates. Re-export with `promptfoo eval --output` (or remove the copied row
 in a reviewed commit) and compare again. Rows without an integer `testIdx`
 are not checked, and a copy whose `testIdx` was edited is not detected.
 
+A promptfoo result row must be a JSON object, and its `testCase` and
+`gradingResult`, when present, must be objects too. Otherwise the file exits 2
+with a message that names the zero-based row, the field and the JSON type
+received. Earlier versions also exited 2 but printed only an internal message
+such as `'str' object has no attribute 'get'`:
+
+```text
+evalarc: promptfoo output field results.results[0].gradingResult must be an object (got string) (test 'large refund is escalated'): the result row cannot be read. Re-export with promptfoo eval --output instead of editing results.
+```
+
+A null, false, zero, empty string, empty array or empty object in `testCase`
+or `gradingResult` still counts as absent and loads as before. Rows are
+checked in file order before any other promptfoo check, so a file with several
+defects reports the first malformed row first. `componentResults`,
+`provider`, `vars`, `response` and `stats` are not type-checked by this
+rule.
+
 A JUnit `<testcase>` whose `name` attribute is missing, empty or only
 whitespace exits 2. The message names the suite and gives the testcase's
 zero-based position among that suite's testcases. A suite without a name is

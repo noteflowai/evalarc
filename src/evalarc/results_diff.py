@@ -734,6 +734,18 @@ def _promptfoo(document: object) -> dict:
     if not isinstance(summary, dict) or not isinstance(summary.get("results"), list):
         raise ValueError("not a promptfoo output: expected results.results[]")
     rows = summary["results"]
+    # Every later step reads each row, its testCase and its gradingResult with .get,
+    # so a value that is not an object is malformed input rather than a crash.
+    for position, row in enumerate(rows):
+        field = f"results.results[{position}]"
+        if not isinstance(row, dict):
+            raise _promptfoo_row_error(field, row)
+        test_case = row.get("testCase")
+        if test_case and not isinstance(test_case, dict):
+            raise _promptfoo_row_error(f"{field}.testCase", test_case)
+        graded = row.get("gradingResult")
+        if graded and not isinstance(graded, dict):
+            raise _promptfoo_row_error(f"{field}.gradingResult", graded, _test_label(row))
     providers = {_provider(row) for row in rows}
     for row in rows:
         prompt_idx = row.get("promptIdx")
@@ -861,6 +873,15 @@ def _promptfoo(document: object) -> dict:
         },
         "incomplete": False,
     }
+
+
+def _promptfoo_row_error(field: str, value: object, label: object = None) -> ValueError:
+    test = f" (test {_shown_id(label)})" if label is not None else ""
+    return ValueError(
+        f"promptfoo output field {field} must be an object (got {_json_type(value)}){test}: "
+        "the result row cannot be read. Re-export with promptfoo eval --output instead of "
+        "editing results."
+    )
 
 
 def _provider(row: dict) -> str:
