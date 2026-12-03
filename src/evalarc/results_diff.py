@@ -746,6 +746,21 @@ def _promptfoo(document: object) -> dict:
         graded = row.get("gradingResult")
         if graded and not isinstance(graded, dict):
             raise _promptfoo_row_error(f"{field}.gradingResult", graded, _test_label(row))
+        component_results = graded.get("componentResults") if graded else None
+        component_field = f"{field}.gradingResult.componentResults"
+        if component_results and not isinstance(component_results, list):
+            raise _promptfoo_row_error(
+                component_field, component_results, _test_label(row), expected="an array"
+            )
+        for entry_index, entry in enumerate(component_results or []):
+            entry_field = f"{component_field}[{entry_index}]"
+            if not isinstance(entry, dict):
+                raise _promptfoo_row_error(entry_field, entry, _test_label(row))
+            entry_assertion = entry.get("assertion")
+            if entry_assertion and not isinstance(entry_assertion, dict):
+                raise _promptfoo_row_error(
+                    f"{entry_field}.assertion", entry_assertion, _test_label(row)
+                )
     providers = {_provider(row) for row in rows}
     for row in rows:
         prompt_idx = row.get("promptIdx")
@@ -875,10 +890,12 @@ def _promptfoo(document: object) -> dict:
     }
 
 
-def _promptfoo_row_error(field: str, value: object, label: object = None) -> ValueError:
+def _promptfoo_row_error(
+    field: str, value: object, label: object = None, expected: str = "an object"
+) -> ValueError:
     test = f" (test {_shown_id(label)})" if label is not None else ""
     return ValueError(
-        f"promptfoo output field {field} must be an object (got {_json_type(value)}){test}: "
+        f"promptfoo output field {field} must be {expected} (got {_json_type(value)}){test}: "
         "the result row cannot be read. Re-export with promptfoo eval --output instead of "
         "editing results."
     )

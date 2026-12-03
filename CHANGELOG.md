@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.7 — 2026-12-02
+
+- fix: name the malformed field when a promptfoo gradingResult.componentResults entry or its assertion is not an object. The promptfoo loader behind evalarc diff now type-checks gradingResult.componentResults in its per-row pre-pass. This covers every row with a truthy gradingResult object, including provider-error rows (failureReason 2). Loading stops with a ValueError if the container is truthy but not an array, if an entry is not an object, or if an entry's truthy assertion is not an object. The error names the JSON field path, the JSON type found and the test label, in the same wording as the existing row, testCase and gradingResult errors. Before this change these inputs raised AttributeError or TypeError, and some provider-error rows loaded while ignoring the bad value. Valid exports load as before. A missing or falsy container still records the 'success' check. A null entry assertion still produces a check named 'assertion'. The README now documents this in the evalarc diff section.
+
 ## 0.23.6 — 2026-11-30
 
 - fix: name the malformed field when a promptfoo result row, its testCase or its gradingResult is not a JSON object. evalarc diff and load_results now name the malformed field when a promptfoo --output row is not a JSON object, or when its testCase or gradingResult is a truthy value that is not an object. load_results raises ValueError such as "promptfoo output field results.results[0].gradingResult must be an object (got string) (test '...'): the result row cannot be read. Re-export with promptfoo eval --output instead of editing results." Before this change these inputs raised AttributeError. evalarc diff prints the message after 'evalarc: ' and exits 2, the same exit code as before. Null or empty testCase and gradingResult values still count as absent. docs/ci-gate.md describes the rule.

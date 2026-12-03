@@ -68,13 +68,13 @@ and the upgrade gate fails. These checks share two format/schema failures.
    installs the published wheel, downloads the records and rebuilds the comparison.
    Verification exits 0 for consistency; comparison exits 1 for the regression.
 
-Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.6/)
+Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.7/)
 in a fresh virtual environment:
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install evalarc==0.23.6
+python -m pip install evalarc==0.23.7
 evalarc --version
 ```
 
@@ -125,8 +125,15 @@ run (an Inspect log whose status is not `success`) also fails the gate with exit
 because checks missing from it cannot be compared; rerun that evaluation to
 completion and compare again.
 
+A promptfoo file whose `gradingResult.componentResults` is not an array, holds
+an entry that is not an object, or has an entry `assertion` that is not an object
+stops loading with exit 2 and an error naming the field path, the JSON type found
+and the test, for example `results.results[0].gradingResult.componentResults[1]
+must be an object (got string)`. This applies to provider-error rows too.
+Re-export with `promptfoo eval --output` instead of editing the file.
+
 ```yaml
-- uses: noteflowai/evalarc@v0.23.6 # or a full commit SHA
+- uses: noteflowai/evalarc@v0.23.7 # or a full commit SHA
   with:
     baseline: evals/baseline.json
     current: results/current.json
