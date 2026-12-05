@@ -662,12 +662,20 @@ def _inspect(document: dict, threshold: float, keep_messages: bool = False) -> d
                 raise _headline_error(f"{where}.name", "present", _MISSING)
             headline = {"name": f"{group['name']} {wanted}", "value": value if finite else None}
             break
+    # Falsy values (missing, null, {}, [], "", 0, false) still mean "no config", as before.
+    config = spec.get("config") or {}
+    if not isinstance(config, dict):
+        raise ValueError(
+            f"Inspect log field eval.config must be an object (got {_json_type(config)}): "
+            "the run's epoch setting cannot be read. Re-export the log from Inspect "
+            "(inspect log dump) instead of editing it."
+        )
     return {
         "identity": {
             "task": spec.get("task"),
             "model": spec.get("model"),
             "status": document.get("status"),
-            "epochs": (spec.get("config") or {}).get("epochs"),
+            "epochs": config.get("epochs"),
         },
         "headline": headline,
         "cases": cases,
