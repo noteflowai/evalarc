@@ -68,13 +68,13 @@ and the upgrade gate fails. These checks share two format/schema failures.
    installs the published wheel, downloads the records and rebuilds the comparison.
    Verification exits 0 for consistency; comparison exits 1 for the regression.
 
-Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.7/)
+Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.8/)
 in a fresh virtual environment:
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install evalarc==0.23.7
+python -m pip install evalarc==0.23.8
 evalarc --version
 ```
 
@@ -133,7 +133,7 @@ must be an object (got string)`. This applies to provider-error rows too.
 Re-export with `promptfoo eval --output` instead of editing the file.
 
 ```yaml
-- uses: noteflowai/evalarc@v0.23.7 # or a full commit SHA
+- uses: noteflowai/evalarc@v0.23.8 # or a full commit SHA
   with:
     baseline: evals/baseline.json
     current: results/current.json

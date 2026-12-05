@@ -39,3 +39,36 @@ In CI, treat exit code 2 as "input unusable". Exit code 1 means the gate found b
 - A missing `scores` key, `null`, or any empty or false value (`{}`, `[]`, `""`, `0`, `false`) still counts as no scores. An errored sample without scores still records the `sample error` check.
 
 EvalArc does not validate the individual score entries inside a valid `scores` object. promptfoo and JUnit inputs are unaffected.
+
+## Malformed eval.config
+
+EvalArc reads the run's epoch setting from an Inspect log's `eval.config` field and records it in the run identity. When the field holds a value, that value must be a JSON object, for example:
+
+```json
+"config": {"epochs": 2}
+```
+
+If `eval.config` is a non-empty list, a non-empty string, a non-zero number or `true`, EvalArc rejects the whole log instead of failing with an internal error. The same rule applies to `.eval` archives, where `eval` comes from `header.json`. The output below is illustrative. `broken-current.json` is a copy of the example log with `eval.config` set to `["x"]`.
+
+```text
+$ evalarc diff examples/results-diff/inspect/baseline.json broken-current.json
+Inspect log field eval.config must be an object (got array): the run's epoch setting cannot be read. Re-export the log from Inspect (inspect log dump) instead of editing it.
+$ echo $?
+2
+```
+
+The message gives the JSON type it received: `array`, `string`, `number` or `boolean`. The command exits with code 2, the same code it uses for other unusable inputs. Loading fails before any comparison is produced, so the gate cannot pass on a log whose run identity cannot be read.
+
+EvalArc checks samples, sample scores and the headline before `eval.config`. A log with several defects therefore reports the same first error as before this check existed.
+
+### How to recover
+
+1. Open the log named in the command and look at `eval.config`.
+2. Export the log again from Inspect, for example with `inspect log dump`, rather than fixing the field by hand.
+3. Run `evalarc diff` again.
+
+### What still loads as before
+
+- An object value is read exactly as before. EvalArc does not validate the keys inside it or the `epochs` value.
+- A missing `config` key, `null`, or any empty or false value (`{}`, `[]`, `""`, `0`, `false`) still counts as no config. The run identity then records no epoch setting.
+- Logs that loaded before load with identical output.
