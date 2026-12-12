@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.9 — 2026-12-12
+
+- fix: name the malformed field when a promptfoo result row's vars is not a JSON object instead of crashing. evalarc diff now rejects a promptfoo export when a result row's vars is a truthy value that is not a JSON object, for example ["x"], "x" or 5. Before this fix, (row.get("vars") or {}).values() crashed with an AttributeError. The check sits in the existing per-row validation loop in _promptfoo(), after the testCase check. It raises the standard promptfoo row error naming results.results[N].vars and its JSON type, for example: must be an object (got array). The CLI maps that to exit 2, prints the message on stderr and writes no output folder. When vars is absent, null, an empty object or another falsy value, the file loads as before. Valid promptfoo examples give the same diff as before. docs/ci-gate.md (Exit codes) now lists a promptfoo result row whose `vars` is not an object among the exit-2 malformed inputs.
+
 ## 0.23.8 — 2026-12-05
 
 - fix: name the malformed field when an Inspect log's eval.config is not an object instead of crashing. An Inspect log whose eval.config holds a truthy value that is not an object (an array, string, number or true) used to crash the loader with an AttributeError. load_results and evalarc diff now reject it with a ValueError that names eval.config, the JSON type found and the recovery step: "Inspect log field eval.config must be an object (got array): the run's epoch setting cannot be read. Re-export the log from Inspect (inspect log dump) instead of editing it." The CLI prints the message on stderr and exits 2. The check covers .json logs and .eval archives (header.json). Earlier sample, score and headline checks still fire first. A missing, null, {}, [], empty-string, 0 or false config still loads with epochs None. Object configs load unchanged. docs/results-diff-inspect-scores.md now has a section on this error and how to recover.
