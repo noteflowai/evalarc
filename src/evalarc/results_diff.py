@@ -751,6 +751,11 @@ def _promptfoo(document: object) -> dict:
         test_case = row.get("testCase")
         if test_case and not isinstance(test_case, dict):
             raise _promptfoo_row_error(f"{field}.testCase", test_case)
+        # Test variables are read as a mapping (case inputs, labels). No test label
+        # here because a label may be derived from vars.
+        variables = row.get("vars")
+        if variables and not isinstance(variables, dict):
+            raise _promptfoo_row_error(f"{field}.vars", variables)
         graded = row.get("gradingResult")
         if graded and not isinstance(graded, dict):
             raise _promptfoo_row_error(f"{field}.gradingResult", graded, _test_label(row))

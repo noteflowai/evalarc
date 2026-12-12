@@ -138,7 +138,8 @@ Exit codes: **0** no check lost passes, **1** at least one did, **2** the files
 could not be read or compared (different formats, different Inspect task names,
 no samples, malformed input, an Inspect sample repeated in the same epoch, an
 Inspect sample that is not an object or has no integer or string id, a
-promptfoo result row repeated, a JUnit testcase without a name, an Inspect
+promptfoo result row repeated, a promptfoo result row whose `vars` is not an
+object, a JUnit testcase without a name, an Inspect
 `results` headline field of the wrong type).
 Treat 2 as a broken pipeline, not a regression.
 
@@ -245,8 +246,19 @@ A null, false, zero, empty string, empty array or empty object in `testCase`
 or `gradingResult` still counts as absent and loads as before. Rows are
 checked in file order before any other promptfoo check, so a file with several
 defects reports the first malformed row first. `componentResults`,
-`provider`, `vars`, `response` and `stats` are not type-checked by this
-rule.
+`provider`, `response` and `stats` are not type-checked by this rule.
+
+A promptfoo result row whose `vars` is present and not empty must be an object
+as well. A list, string or number exits 2 and names the field and its JSON
+type, where earlier versions crashed with an internal `AttributeError`:
+
+```text
+evalarc: promptfoo output field results.results[0].vars must be an object (got array): the result row cannot be read. Re-export with promptfoo eval --output instead of editing results.
+```
+
+The message carries no test name, because promptfoo may derive the name from
+`vars`. A missing, null or empty `vars` (including an empty array, empty
+string, 0 or false) still counts as no vars and loads as before.
 
 A JUnit `<testcase>` whose `name` attribute is missing, empty or only
 whitespace exits 2. The message names the suite and gives the testcase's
