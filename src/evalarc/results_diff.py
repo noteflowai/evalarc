@@ -873,12 +873,11 @@ def _promptfoo(document: object) -> dict:
                 )
             )
             _record(outputs, meta, label, name, digest, checks)
-    stats = summary.get("stats") or {}
-    total = sum(stats.get(key) or 0 for key in ("successes", "failures", "errors"))
+    # Falsy stats (missing, null, {}, [], "", 0, false) still mean "no headline", as before.
+    counts = _promptfoo_stats(summary.get("stats") or {})
+    total = sum(counts.values())
     headline = (
-        {"name": "promptfoo pass rate", "value": (stats.get("successes") or 0) / total}
-        if total
-        else None
+        {"name": "promptfoo pass rate", "value": counts["successes"] / total} if total else None
     )
     return {
         "identity": {
@@ -911,6 +910,35 @@ def _promptfoo_row_error(
         f"promptfoo output field {field} must be {expected} (got {_json_type(value)}){test}: "
         "the result row cannot be read. Re-export with promptfoo eval --output instead of "
         "editing results."
+    )
+
+
+def _promptfoo_stats(stats: object) -> dict:
+    """Read the three counts behind the promptfoo pass-rate headline.
+
+    A missing or null count is 0. Other stats keys (tokenUsage, durations, ...) are
+    neither read nor validated, so newer promptfoo versions keep working.
+    """
+    if not isinstance(stats, dict):
+        raise _promptfoo_stats_error("results.stats", stats, "an object")
+    counts = {}
+    for key in ("successes", "failures", "errors"):
+        value = stats.get(key)
+        if value is None:
+            counts[key] = 0
+            continue
+        # bool is a subclass of int, so true would otherwise count as one.
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise _promptfoo_stats_error(f"results.stats.{key}", value, "a non-negative integer")
+        counts[key] = value
+    return counts
+
+
+def _promptfoo_stats_error(field: str, value: object, expected: str) -> ValueError:
+    return ValueError(
+        f"promptfoo output field {field} must be {expected} (got {_json_type(value)}): "
+        "the pass-rate headline cannot be read. Re-export with promptfoo eval --output "
+        "instead of editing results."
     )
 
 

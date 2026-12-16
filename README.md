@@ -68,13 +68,13 @@ and the upgrade gate fails. These checks share two format/schema failures.
    installs the published wheel, downloads the records and rebuilds the comparison.
    Verification exits 0 for consistency; comparison exits 1 for the regression.
 
-Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.9/)
+Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.10/)
 in a fresh virtual environment:
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install evalarc==0.23.9
+python -m pip install evalarc==0.23.10
 evalarc --version
 ```
 
@@ -132,8 +132,18 @@ and the test, for example `results.results[0].gradingResult.componentResults[1]
 must be an object (got string)`. This applies to provider-error rows too.
 Re-export with `promptfoo eval --output` instead of editing the file.
 
+The same exit 2 applies when `results.stats` is present but is not an object,
+or when its `successes`, `failures` or `errors` count is not a non-negative
+integer (a string, boolean, negative number, fraction or object). Loading stops
+before any report is written, and the error names the field and the JSON type
+found, for example `promptfoo output field results.stats.successes must be a
+non-negative integer (got string): the pass-rate headline cannot be read`.
+A missing, `null` or empty `stats` still loads with no pass-rate headline. A
+missing or `null` count counts as 0. Other `stats` keys, such as `tokenUsage`,
+are not read.
+
 ```yaml
-- uses: noteflowai/evalarc@v0.23.9 # or a full commit SHA
+- uses: noteflowai/evalarc@v0.23.10 # or a full commit SHA
   with:
     baseline: evals/baseline.json
     current: results/current.json
