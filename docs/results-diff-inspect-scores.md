@@ -72,3 +72,37 @@ EvalArc checks samples, sample scores and the headline before `eval.config`. A l
 - An object value is read exactly as before. EvalArc does not validate the keys inside it or the `epochs` value.
 - A missing `config` key, `null`, or any empty or false value (`{}`, `[]`, `""`, `0`, `false`) still counts as no config. The run identity then records no epoch setting.
 - Logs that loaded before load with identical output.
+
+## Malformed results.scores metrics
+
+EvalArc reads the headline score from the `metrics` object of a group in the Inspect log's `results.scores` list, for example:
+
+```json
+"scores": [{"name": "match", "metrics": {"accuracy": {"value": 0.8125}}}]
+```
+
+If a group's `metrics` holds a value that is not an object and EvalArc cannot read the headline from it, EvalArc rejects the whole log with a named error. Before, it failed with raw Python text or a traceback. The same rule applies to `.eval` archives, where `results` comes from `header.json`. The output below is illustrative. `broken-current.json` is a copy of the example log with `results.headline` removed and `results.scores[0].metrics` set to `["accuracy"]`.
+
+```text
+$ evalarc diff examples/results-diff/inspect/baseline.json broken-current.json --output review
+evalarc: Inspect log field results.scores[0].metrics must be an object (got array): the headline score cannot be read. Re-export the log from Inspect (inspect log dump) instead of editing it.
+$ echo $?
+2
+```
+
+The message gives the group's position and the JSON type it received: `array`, `string`, `number` or `boolean`. The command exits with code 2, and no report folder is written, because loading fails before the report is produced.
+
+EvalArc checks samples, sample scores, `results`, `results.scores`, each group and `results.headline` before this check, and `eval.config` after it. A log with several defects therefore reports the same first error as before this check existed.
+
+### How to recover
+
+1. Open the log and look at the `metrics` of the group at the position in the message.
+2. Export the log again from Inspect, for example with `inspect log dump`, rather than fixing the field by hand.
+3. Run `evalarc diff` again.
+
+### What still loads as before
+
+- An object value is read exactly as before.
+- A missing `metrics` key, `null`, or any empty or false value (`{}`, `[]`, `""`, `0`, `false`) still counts as no metrics.
+- A non-object value that loaded before without an error still loads the same way. For example, an array that does not contain the wanted metric gives no headline from that group, and `[1, {"value": 0.5}]` with no headline marker still gives the value 0.5.
+- EvalArc does not validate keys or values inside a valid `metrics` object beyond the existing checks.

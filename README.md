@@ -68,13 +68,13 @@ and the upgrade gate fails. These checks share two format/schema failures.
    installs the published wheel, downloads the records and rebuilds the comparison.
    Verification exits 0 for consistency; comparison exits 1 for the regression.
 
-Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.10/)
+Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.11/)
 in a fresh virtual environment:
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install evalarc==0.23.10
+python -m pip install evalarc==0.23.11
 evalarc --version
 ```
 
@@ -143,7 +143,7 @@ missing or `null` count counts as 0. Other `stats` keys, such as `tokenUsage`,
 are not read.
 
 ```yaml
-- uses: noteflowai/evalarc@v0.23.10 # or a full commit SHA
+- uses: noteflowai/evalarc@v0.23.11 # or a full commit SHA
   with:
     baseline: evals/baseline.json
     current: results/current.json
