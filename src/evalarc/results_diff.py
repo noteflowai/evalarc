@@ -648,14 +648,34 @@ def _inspect(document: dict, threshold: float, keep_messages: bool = False) -> d
         if not isinstance(marker, dict):
             raise _headline_error("results.headline", "an object", marker)
         wanted = marker.get("metric") if group.get("name") == marker.get("score") else None
+        # A non-object metrics value is named only where reading it used to raise,
+        # so a non-object value that yielded a headline (or none) before still does.
         if not marker and metrics:
-            wanted = next(iter(metrics))
+            try:
+                wanted = next(iter(metrics))
+            except TypeError:
+                raise _headline_error(f"{where}.metrics", "an object", metrics) from None
         if isinstance(metrics, dict) and isinstance(wanted, (list, dict)):
             raise _headline_error("results.headline.metric", "a string", wanted)
-        if wanted in metrics:
-            entry = metrics[wanted]
-            if isinstance(metrics, dict) and not isinstance(entry, dict):
-                raise _headline_error(f"{where}.metrics[{_shown_id(wanted)}]", "an object", entry)
+        try:
+            found = wanted in metrics
+        except TypeError:
+            if isinstance(metrics, dict):
+                raise
+            raise _headline_error(f"{where}.metrics", "an object", metrics) from None
+        if found:
+            try:
+                entry = metrics[wanted]
+            except (TypeError, IndexError):
+                if isinstance(metrics, dict):
+                    raise
+                raise _headline_error(f"{where}.metrics", "an object", metrics) from None
+            if not isinstance(entry, dict):
+                if isinstance(metrics, dict):
+                    raise _headline_error(
+                        f"{where}.metrics[{_shown_id(wanted)}]", "an object", entry
+                    )
+                raise _headline_error(f"{where}.metrics", "an object", metrics)
             value = entry.get("value")
             finite = isinstance(value, (int, float)) and math.isfinite(value)
             if "name" not in group:
