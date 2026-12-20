@@ -899,9 +899,17 @@ def _promptfoo(document: object) -> dict:
     headline = (
         {"name": "promptfoo pass rate", "value": counts["successes"] / total} if total else None
     )
+    # Falsy values (missing, null, {}, [], "", 0, false) still mean "no config", as before.
+    config = document.get("config") or {}
+    if not isinstance(config, dict):
+        raise ValueError(
+            f"promptfoo output field config must be an object (got {_json_type(config)}): "
+            "the run description cannot be read. Re-export with promptfoo eval --output "
+            "instead of editing results."
+        )
     return {
         "identity": {
-            "description": (document.get("config") or {}).get("description"),
+            "description": config.get("description"),
             "providers": sorted(providers),
             "version": summary.get("version"),
         },
