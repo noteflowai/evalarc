@@ -260,6 +260,21 @@ The message carries no test name, because promptfoo may derive the name from
 `vars`. A missing, null or empty `vars` (including an empty array, empty
 string, 0 or false) still counts as no vars and loads as before.
 
+The top-level `config` of a promptfoo output, where EvalArc reads the run
+description, must be an object as well. A non-empty string, a non-empty array,
+a non-zero number or `true` exits 2 and names the field and its JSON type,
+where earlier versions crashed with an internal `AttributeError`:
+
+```text
+evalarc: promptfoo output field config must be an object (got string): the run description cannot be read. Re-export with promptfoo eval --output instead of editing results.
+```
+
+The message carries no test name, because `config` belongs to the run, not to
+a row. Row-level problems such as a malformed `vars` are still reported first.
+A missing, null or empty `config` (including an empty array, empty string, 0
+or false) still counts as no config, and the run description is empty as
+before.
+
 A JUnit `<testcase>` whose `name` attribute is missing, empty or only
 whitespace exits 2. The message names the suite and gives the testcase's
 zero-based position among that suite's testcases. A suite without a name is

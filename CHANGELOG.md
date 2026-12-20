@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.12 — 2026-12-20
+
+- fix: name the malformed field when a promptfoo output's top-level config is not an object instead of crashing. evalarc diff and load_results now reject a promptfoo output whose top-level config is truthy but not a JSON object, such as a non-empty string, a non-empty array, a non-zero number or true. Before this fix, Python raised an internal AttributeError. Python callers now get a ValueError that names the field and its JSON type, and the CLI prints the message with the evalarc: prefix and exits 2. A missing, null or empty config (including [], "", 0 and false) still means no config, so identity.description is None. An object config still supplies identity.description. The new check runs after the row, promptIdx, duplicate and stats checks, so a row-level defect is still reported first. The fix is documented in docs/ci-gate.md, and a focused test is in tests/test_feature_e41f7eb4f9db.py.
+
 ## 0.23.11 — 2026-12-18
 
 - fix: name the malformed field when an Inspect log's results.scores[i].metrics is not an object instead of crashing. evalarc diff and load_results no longer crash on an Inspect log whose results.scores[i].metrics is not an object and cannot be read. Before this fix, the user saw raw Python text such as 'string indices must be integers, not str', or an uncaught IndexError traceback for an out-of-range array index. Now loading raises the standard named error, for example: 'Inspect log field results.scores[0].metrics must be an object (got array): the headline score cannot be read. Re-export the log from Inspect (inspect log dump) instead of editing it.' The CLI prints it as 'evalarc: <message>' and exits 2, and no report folder is created. The same applies to .eval archives. The error fires only where reading the value used to raise, so every log that loaded before gives the same output. Dict metrics follow the old code path. The docs gain a 'Malformed results.scores metrics' section.
