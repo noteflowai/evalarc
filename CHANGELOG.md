@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.13 — 2026-12-24
+
+- fix: name the malformed field when a promptfoo result row's testCase.options is not an object instead of crashing. evalarc diff and load_results now reject a promptfoo result row whose testCase.options is a non-empty string, a non-zero number, true or a non-empty array. Before this change such a row crashed with AttributeError. The loader raises a ValueError through the existing _promptfoo_row_error format. The message names the field position (results.results[i].testCase.options), the JSON type and the test label, and it never prints the value. On the CLI this gives exit code 2, the message on stderr, no traceback and no report folder. Missing, null, falsy and object options load exactly as before. Errors that the loader raised earlier, such as a malformed gradingResult, are still reported first.
+
 ## 0.23.12 — 2026-12-20
 
 - fix: name the malformed field when a promptfoo output's top-level config is not an object instead of crashing. evalarc diff and load_results now reject a promptfoo output whose top-level config is truthy but not a JSON object, such as a non-empty string, a non-empty array, a non-zero number or true. Before this fix, Python raised an internal AttributeError. Python callers now get a ValueError that names the field and its JSON type, and the CLI prints the message with the evalarc: prefix and exits 2. A missing, null or empty config (including [], "", 0 and false) still means no config, so identity.description is None. An object config still supplies identity.description. The new check runs after the row, promptIdx, duplicate and stats checks, so a row-level defect is still reported first. The fix is documented in docs/ci-gate.md, and a focused test is in tests/test_feature_e41f7eb4f9db.py.
