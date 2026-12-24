@@ -106,3 +106,36 @@ EvalArc checks samples, sample scores, `results`, `results.scores`, each group a
 - A missing `metrics` key, `null`, or any empty or false value (`{}`, `[]`, `""`, `0`, `false`) still counts as no metrics.
 - A non-object value that loaded before without an error still loads the same way. For example, an array that does not contain the wanted metric gives no headline from that group, and `[1, {"value": 0.5}]` with no headline marker still gives the value 0.5.
 - EvalArc does not validate keys or values inside a valid `metrics` object beyond the existing checks.
+
+## Malformed promptfoo testCase.options
+
+EvalArc reads the grader provider from `results.results[i].testCase.options` in a promptfoo export, for example:
+
+```json
+"testCase": {"description": "duplicate refund is rejected", "options": {"provider": "openai:gpt-4o-mini"}}
+```
+
+If `options` is a non-empty string, a non-zero number, `true` or a non-empty array, EvalArc rejects the whole export with a named error. Before this check it failed with a Python `AttributeError`. The output below is illustrative. `broken-current.json` is a copy of the example export with `"options": "x"` in the first row's `testCase`.
+
+```text
+$ evalarc diff examples/results-diff/promptfoo/baseline.json broken-current.json --output review
+promptfoo output field results.results[0].testCase.options must be an object (got string) (test 'duplicate refund is rejected'): the result row cannot be read. Re-export with promptfoo eval --output instead of editing results.
+$ echo $?
+2
+```
+
+The message gives the row's zero-based position in `results.results`, the JSON type it received (`string`, `number`, `boolean` or `array`) and the test label. It never prints the `options` value. The command exits with code 2, and no report folder is written.
+
+EvalArc checks rows, `testCase`, `vars`, `gradingResult`, component results, `promptIdx` and duplicate rows before this check. An export with several defects therefore reports the same first error as before this check existed.
+
+### How to recover
+
+1. Find the row by the position and test label in the message.
+2. Export the results again with `promptfoo eval --output` rather than fixing the field by hand.
+3. Run `evalarc diff` again.
+
+### What still loads as before
+
+- An object value is read exactly as before. Its `provider` is recorded in `graders.grader_models`, and EvalArc does not validate other keys inside it.
+- A missing `options` key, `null`, or any empty or false value (`{}`, `[]`, `""`, `0`, `false`) still counts as no options.
+- Exports that loaded before load with identical output. Inspect and JUnit inputs are unaffected.

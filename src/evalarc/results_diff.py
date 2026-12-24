@@ -819,7 +819,7 @@ def _promptfoo(document: object) -> dict:
     grader_models: set[str] = set()
     model_graded: set[str] = set()
     seen: set[tuple] = set()
-    for row in rows:
+    for row_position, row in enumerate(rows):
         test_idx = row.get("testIdx")
         if isinstance(test_idx, int) and not isinstance(test_idx, bool):
             # --repeat gives each repeat a new testIdx, so the same (testIdx, promptIdx,
@@ -855,6 +855,13 @@ def _promptfoo(document: object) -> dict:
         meta = _promptfoo_output(row)
         samples_meta.setdefault(label, []).append(meta)
         digest = meta["output_sha256"]
+        # testCase.options is read as a mapping for its grader provider. Empty or false
+        # values count as absent; any other non-object would crash the grader lookup.
+        options = (row.get("testCase") or {}).get("options")
+        if options and not isinstance(options, dict):
+            raise _promptfoo_row_error(
+                f"results.results[{row_position}].testCase.options", options, _test_label(row)
+            )
         grader_models |= _promptfoo_graders(row, components)
         declared = (row.get("testCase") or {}).get("assert")
         assertions = (
