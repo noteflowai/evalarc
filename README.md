@@ -68,13 +68,13 @@ and the upgrade gate fails. These checks share two format/schema failures.
    installs the published wheel, downloads the records and rebuilds the comparison.
    Verification exits 0 for consistency; comparison exits 1 for the regression.
 
-Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.13/)
+Install the released reviewer from [PyPI](https://pypi.org/project/evalarc/0.23.14/)
 in a fresh virtual environment:
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install evalarc==0.23.13
+python -m pip install evalarc==0.23.14
 evalarc --version
 ```
 
@@ -132,6 +132,15 @@ and the test, for example `results.results[0].gradingResult.componentResults[1]
 must be an object (got string)`. This applies to provider-error rows too.
 Re-export with `promptfoo eval --output` instead of editing the file.
 
+A result row whose `provider` is a list, a number or a boolean also stops
+loading before any comparison. The error names the field path, the JSON type
+found and the test, for example `promptfoo output field
+results.results[0].provider must be a string or an object (got array) (test
+'<label>'): the result row cannot be read`. Earlier versions crashed here with
+an `AttributeError` traceback. A string provider such as `"echo"` and an object
+provider (named by its `label`, then its `id`) load as before. A missing,
+`null` or empty provider is still reported as `provider`.
+
 The same exit 2 applies when `results.stats` is present but is not an object,
 or when its `successes`, `failures` or `errors` count is not a non-negative
 integer (a string, boolean, negative number, fraction or object). Loading stops
@@ -143,7 +152,7 @@ missing or `null` count counts as 0. Other `stats` keys, such as `tokenUsage`,
 are not read.
 
 ```yaml
-- uses: noteflowai/evalarc@v0.23.13 # or a full commit SHA
+- uses: noteflowai/evalarc@v0.23.14 # or a full commit SHA
   with:
     baseline: evals/baseline.json
     current: results/current.json

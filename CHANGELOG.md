@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.14 — 2026-12-26
+
+- fix: name the malformed field when a promptfoo result row's provider is not a string or an object instead of crashing. The promptfoo loader behind load_results and evalarc diff now checks each result row's provider. If results.results[i].provider is a truthy value that is neither a string nor an object (a list, a number or a boolean), loading raises a ValueError instead of an AttributeError traceback. The ValueError uses the existing message shape: it names results.results[i].provider, the JSON type received (array, number or boolean) and the row's test label, and it tells the user to re-export with promptfoo eval --output. Rows are checked in order, so the first malformed row is the one reported. String providers, object providers (named by label, then id, then 'provider') and falsy providers load exactly as before. README.md now describes this error next to the other promptfoo field errors.
+
 ## 0.23.13 — 2026-12-24
 
 - fix: name the malformed field when a promptfoo result row's testCase.options is not an object instead of crashing. evalarc diff and load_results now reject a promptfoo result row whose testCase.options is a non-empty string, a non-zero number, true or a non-empty array. Before this change such a row crashed with AttributeError. The loader raises a ValueError through the existing _promptfoo_row_error format. The message names the field position (results.results[i].testCase.options), the JSON type and the test label, and it never prints the value. On the CLI this gives exit code 2, the message on stderr, no traceback and no report folder. Missing, null, falsy and object options load exactly as before. Errors that the loader raised earlier, such as a malformed gradingResult, are still reported first.
