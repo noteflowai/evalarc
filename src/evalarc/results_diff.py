@@ -794,6 +794,13 @@ def _promptfoo(document: object) -> dict:
                 raise _promptfoo_row_error(
                     f"{entry_field}.assertion", entry_assertion, _test_label(row)
                 )
+        # The provider names the subject model; a falsy value counts as absent, and
+        # anything else must be a name or an object with label / id.
+        provider = row.get("provider")
+        if provider and not isinstance(provider, (str, dict)):
+            raise _promptfoo_row_error(
+                f"{field}.provider", provider, _test_label(row), expected="a string or an object"
+            )
     providers = {_provider(row) for row in rows}
     for row in rows:
         prompt_idx = row.get("promptIdx")
