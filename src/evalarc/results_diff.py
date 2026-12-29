@@ -1025,26 +1025,31 @@ def _junit(raw: bytes) -> dict:
     cases: dict[str, dict[str, list]] = {}
     usage: dict[str, list] = {}
     # Element.iter includes the element itself, so a root <testsuite> is visited first
-    # and then every nested <testsuite> at any depth; a <testsuites> root is skipped by
-    # the tag filter, so those documents walk exactly the same suites as before. Each
-    # testcase is read only from its direct parent via findall, so none is counted twice.
-    suites = root.iter("testsuite")
-    names = set()
+    # and then every nested <testsuite> at any depth. A <testsuites> root is not a suite
+    # but may hold testcases directly, so it is read as well. Each testcase is read only
+    # from its direct parent via findall, so none is counted twice.
+    suites = list(root.iter("testsuite"))
+    # The <testsuites> name describes the whole report: it is neither a suite nor an owner.
+    names = {suite.get("name") for suite in suites}
+    if root.tag == "testsuites":
+        suites.insert(0, root)
     for suite in suites:
-        names.add(suite.get("name"))
+        suite_name = suite.get("name") if suite.tag == "testsuite" else None
         for position, case in enumerate(suite.findall("testcase")):
             name = case.get("name")
             if name is None or not name.strip():
                 # An unnamed testcase cannot be paired across runs, and every unnamed
                 # testcase in a suite would merge into one check and hide a swap.
-                suite_name = suite.get("name")
-                shown = repr(suite_name) if suite_name else "(unnamed suite)"
+                if suite.tag == "testsuites":
+                    where = "the <testsuites> root"
+                else:
+                    where = f"suite {repr(suite_name) if suite_name else '(unnamed suite)'}"
                 raise ValueError(
-                    f"JUnit testcase at position {position} in suite {shown} has no name "
+                    f"JUnit testcase at position {position} in {where} has no name "
                     "attribute; each testcase needs a name to be compared. Re-export the "
                     "results with test names or fix the XML."
                 )
-            owner = case.get("classname") or suite.get("name") or ""
+            owner = case.get("classname") or suite_name or ""
             case_id = f"{owner}::{name}" if owner else name
             outcome, evidence = True, None
             for tag, value in (("failure", False), ("error", None), ("skipped", None)):

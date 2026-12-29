@@ -118,6 +118,19 @@ rate is still reported as `regressed` or `less_reliable` first.
 Removing a failing check fails too: deleting it would otherwise turn a red gate
 green.
 
+**JUnit testcases at the root.** A `<testcase>` placed directly under a
+`<testsuites>` root is compared like a testcase inside a `<testsuite>`. Its ID is
+`classname::name`, or the name alone when `classname` is missing or empty. The
+`name` of the `<testsuites>` root describes the whole report, so it is never part
+of an ID. Testcases with the same ID, at the root or in a suite, count as repeated
+attempts of one check. A root testcase without a name exits 2, and the message
+gives its zero-based position among the root's testcases. Testcases inside other
+elements that are not suites are not read.
+
+Earlier versions silently skipped root testcases. For files that have them, the
+same comparison can now report more checks and new blocking changes. Rerun it and
+review those findings.
+
 **Unfinished baseline.** A baseline Inspect log whose status is not `success`
 (an interrupted or errored run, often missing samples) fails the gate as well.
 Otherwise every check missing from it would appear as `added`, which never
