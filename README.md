@@ -123,8 +123,8 @@ offline report with copies of both inputs. In the
 0.625 to 0.8125 while three checks lose passes. An unfinished baseline or current
 run (an Inspect log whose status is not `success`) also fails the gate with exit 1,
 because checks missing from it cannot be compared; rerun that evaluation to
-completion and compare again. A sample or provider that errored in both runs
-fails the gate too, since nothing was measured for it.
+completion and compare again. A case that only errored, in both runs, fails the
+gate too, since nothing was measured for it.
 
 Inspect writes `.eval` logs by default. Before Python 3.14, convert them first:
 `inspect log dump LOG.eval > LOG.json`, or run Inspect with `--log-format json`.

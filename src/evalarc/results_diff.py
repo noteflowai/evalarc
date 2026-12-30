@@ -110,8 +110,8 @@ def diff(baseline: dict, current: dict) -> dict:
             before = _tally(before_checks.get(check))
             after = _tally(after_checks.get(check))
             kind = _classify(before, after)
-            if kind is None and check in ERROR_CHECKS and not before["assessed"] and not after["assessed"]:
-                # Errored in both runs: nothing was measured, so it must not pass as "unchanged".
+            if kind is None and check in ERROR_CHECKS and not _measured(after_checks):
+                # The case errored and nothing in the current run assessed it: not "unchanged".
                 kind = "unassessed"
             if kind is None:
                 unchanged += 1
@@ -1366,6 +1366,11 @@ def _tally(attempts: list | None) -> dict | None:
         "assessed": sum(item["passed"] is not None for item in attempts),
         "attempts": len(attempts),
     }
+
+
+def _measured(checks: dict) -> bool:
+    """Whether any attempt of any check of one case was assessed."""
+    return any(item["passed"] is not None for attempts in checks.values() for item in attempts)
 
 
 def _classify(before: dict | None, after: dict | None) -> str | None:

@@ -384,11 +384,33 @@ def test_zstd_eval_archives_match_the_json_logs(tmp_path):
 
 
 def test_a_case_that_errored_in_both_runs_fails_the_gate(tmp_path):
-    log = {"status": "success", "eval": {"task": "t", "model": "m", "dataset": {"name": "d"}},
-           "samples": [{"id": "ok", "epoch": 1, "scores": {"match": {"value": "C"}}},
-                       {"id": "timeout", "epoch": 1, "error": {"message": "provider timeout"}}]}
+    log = {
+        "status": "success",
+        "eval": {"task": "t", "model": "m", "dataset": {"name": "d"}},
+        "samples": [
+            {"id": "ok", "epoch": 1, "scores": {"match": {"value": "C"}}},
+            {"id": "timeout", "epoch": 1, "error": {"message": "timeout"}},
+        ],
+    }
     path = tmp_path / "log.json"
     path.write_text(json.dumps(log))
     result = diff(load_results(path), load_results(path))
-    assert [(row["case_id"], row["kind"]) for row in result["changes"]] == [("timeout", "unassessed")]
+    assert [(r["case_id"], r["kind"]) for r in result["changes"]] == [("timeout", "unassessed")]
     assert result["gate_passed"] is False
+
+
+def test_one_errored_epoch_of_a_measured_case_does_not_fail_the_gate(tmp_path):
+    passed = {"id": "flaky", "scores": {"match": {"value": "C"}}}
+    log = {
+        "status": "success",
+        "eval": {"task": "t", "model": "m", "dataset": {"name": "d"}},
+        "samples": [
+            {**passed, "epoch": 1},
+            {**passed, "epoch": 2},
+            {"id": "flaky", "epoch": 3, "error": {"message": "timeout"}},
+        ],
+    }
+    path = tmp_path / "log.json"
+    path.write_text(json.dumps(log))
+    result = diff(load_results(path), load_results(path))
+    assert result["changes"] == [] and result["gate_passed"] is True
