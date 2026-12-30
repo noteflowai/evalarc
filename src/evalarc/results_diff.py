@@ -110,7 +110,10 @@ def diff(baseline: dict, current: dict) -> dict:
             before = _tally(before_checks.get(check))
             after = _tally(after_checks.get(check))
             kind = _classify(before, after)
-            if kind is None and check in ERROR_CHECKS and not _measured(after_checks):
+            errored = check in ERROR_CHECKS or (
+                current["format"] == "junit" and _junit_errored(after_checks.get(check))
+            )
+            if kind is None and errored and not _measured(after_checks):
                 # The case errored and nothing in the current run assessed it: not "unchanged".
                 kind = "unassessed"
             if kind is None:
@@ -1371,6 +1374,11 @@ def _tally(attempts: list | None) -> dict | None:
 def _measured(checks: dict) -> bool:
     """Whether any attempt of any check of one case was assessed."""
     return any(item["passed"] is not None for attempts in checks.values() for item in attempts)
+
+
+def _junit_errored(attempts: list | None) -> bool:
+    """Whether a JUnit testcase recorded an <error>; a skip or xfail alone is not one."""
+    return any(str(item.get("evidence", "")).startswith("error: ") for item in attempts or [])
 
 
 def _classify(before: dict | None, after: dict | None) -> str | None:
