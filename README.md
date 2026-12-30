@@ -398,3 +398,16 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md),
 The [task-author guide](docs/task-authoring.md) explains
 the current built-in extension points. CI includes Python checks, the Node
 policies, and Docker audits for all three task packs.
+
+## Recorded lockfiles: for reproduction only
+
+The lockfiles in these folders record the environment of saved runs, and their hashes are part of that record.
+They contain packages with known security advisories. Use them only to reproduce a saved run in an isolated
+environment, never in production. The `evalarc` package itself has no runtime dependencies.
+
+- `examples/behavior-audit/pilot/harness/provider/`
+- `examples/context-controls/initial/dependencies/`
+- `examples/context-controls/protocol/dependencies/`
+- `examples/funes-handoff/dependencies/`
+- `examples/skill-handoff/dependencies/`
+- `examples/skill-handoff/frozen/provider/`
