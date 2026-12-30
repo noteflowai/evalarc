@@ -267,3 +267,15 @@ TypeScript 可编译为 JavaScript 使用这一接口，但当前没有 TypeScri
 
 开发与维护：[贡献指南](CONTRIBUTING.md) · [安全边界](SECURITY.md) ·
 [版本迁移](docs/migration.md) · [许可证](LICENSE)。
+
+## 记录用的锁文件：仅复现用
+
+下列目录的锁文件记录了已保存运行的环境，其哈希是记录的一部分。
+其中部分依赖有已公开的安全告警。仅在隔离环境中复现时使用，勿用于生产。`evalarc` 包本身没有运行时依赖。
+
+- `examples/behavior-audit/pilot/harness/provider/`
+- `examples/context-controls/initial/dependencies/`
+- `examples/context-controls/protocol/dependencies/`
+- `examples/funes-handoff/dependencies/`
+- `examples/skill-handoff/dependencies/`
+- `examples/skill-handoff/frozen/provider/`
