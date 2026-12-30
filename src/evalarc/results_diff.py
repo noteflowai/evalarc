@@ -25,6 +25,8 @@ FORMATS = ("auto", "inspect", "promptfoo", "junit")
 MAX_INPUT_BYTES = 512 * 1024 * 1024
 # Kinds that fail the gate, in the order they are reported.
 BLOCKING = ("regressed", "less_reliable", "unassessed", "less_covered", "removed")
+# The checks the loaders write for a case that produced an error instead of a result.
+ERROR_CHECKS = ("sample error", "provider error")
 KINDS = (*BLOCKING, "improved", "added")
 INTERPRETATION = (
     "Compares recorded check outcomes only. A check counts as passed when the source tool "
@@ -108,6 +110,9 @@ def diff(baseline: dict, current: dict) -> dict:
             before = _tally(before_checks.get(check))
             after = _tally(after_checks.get(check))
             kind = _classify(before, after)
+            if kind is None and check in ERROR_CHECKS and not before["assessed"] and not after["assessed"]:
+                # Errored in both runs: nothing was measured, so it must not pass as "unchanged".
+                kind = "unassessed"
             if kind is None:
                 unchanged += 1
                 continue

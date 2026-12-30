@@ -381,3 +381,14 @@ def test_zstd_eval_archives_match_the_json_logs(tmp_path):
     from_json = compare("inspect")
     assert from_archive["changes"] == from_json["changes"]
     assert from_archive["blocking_changes"] == 3
+
+
+def test_a_case_that_errored_in_both_runs_fails_the_gate(tmp_path):
+    log = {"status": "success", "eval": {"task": "t", "model": "m", "dataset": {"name": "d"}},
+           "samples": [{"id": "ok", "epoch": 1, "scores": {"match": {"value": "C"}}},
+                       {"id": "timeout", "epoch": 1, "error": {"message": "provider timeout"}}]}
+    path = tmp_path / "log.json"
+    path.write_text(json.dumps(log))
+    result = diff(load_results(path), load_results(path))
+    assert [(row["case_id"], row["kind"]) for row in result["changes"]] == [("timeout", "unassessed")]
+    assert result["gate_passed"] is False

@@ -105,7 +105,7 @@ epochs, promptfoo repeats, repeated JUnit cases).
 | --- | --- | --- |
 | `regressed` | Passed before; no current attempt passes | yes |
 | `less_reliable` | Pass rate fell but some attempts still pass | yes |
-| `unassessed` | Passed before; now only errors or skips | yes |
+| `unassessed` | Passed before and now only errors or skips; or the Inspect sample or promptfoo provider errored in both runs | yes |
 | `less_covered` | Fewer attempts were assessed than in the baseline, so the pass rate cannot count as unchanged or improved | yes |
 | `removed` | The check or case is missing from the current run | yes |
 | `improved` | Pass rate rose | no |
