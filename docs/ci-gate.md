@@ -667,6 +667,7 @@ stay separate.
 | Setup, teardown or collection error | `<error>`: unassessed. In both runs with nothing else assessed, it blocks |
 | pytest-xdist worker crash | `<error>` on the test that was running |
 | `skip`, `xfail` | unassessed. A skip or xfail in both runs does not block |
+| Skipped in the baseline, failing now | counted as `unchanged`; it does not block, because it never passed |
 | Non-strict `xpass` | a plain pass: nothing in the file marks it |
 | Strict `xpass` | failed |
 | Parametrized ids | kept as written (`test_p[a b]`, `test_p[\xe9]`). An object parameter gets a positional id (`test_p[x3]`), so reordering parameters changes what it pairs with |
