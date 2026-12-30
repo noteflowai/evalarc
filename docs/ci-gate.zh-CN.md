@@ -36,7 +36,7 @@ epoch 中都对重复订单退款（`refund-duplicate` 退化），`cancel-pendi
 | --- | --- | --- |
 | `regressed` | 以前通过，当前所有尝试都未通过 | 是 |
 | `less_reliable` | 通过率下降，但仍有尝试通过 | 是 |
-| `unassessed` | 以前通过，当前只有错误或跳过 | 是 |
+| `unassessed` | 以前通过，当前只有错误或跳过；或者 Inspect 样本、promptfoo provider、JUnit testcase（`<error>`）出错且该用例没有任何已评估的尝试 | 是 |
 | `less_covered` | 当前已评估的尝试次数少于基线，通过率不能算作不变或提升 | 是 |
 | `removed` | 当前运行缺少该检查项或用例 | 是 |
 | `improved` | 通过率上升 | 否 |

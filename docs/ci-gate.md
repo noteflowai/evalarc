@@ -105,7 +105,7 @@ epochs, promptfoo repeats, repeated JUnit cases).
 | --- | --- | --- |
 | `regressed` | Passed before; no current attempt passes | yes |
 | `less_reliable` | Pass rate fell but some attempts still pass | yes |
-| `unassessed` | Passed before and now only errors or skips; or the Inspect sample or promptfoo provider errored and no attempt of the case was assessed | yes |
+| `unassessed` | Passed before and now only errors or skips; or the Inspect sample, promptfoo provider or JUnit testcase (`<error>`) errored and no attempt of the case was assessed | yes |
 | `less_covered` | Fewer attempts were assessed than in the baseline, so the pass rate cannot count as unchanged or improved | yes |
 | `removed` | The check or case is missing from the current run | yes |
 | `improved` | Pass rate rose | no |
@@ -651,6 +651,40 @@ reported: the supported exports carry no streaming timestamps.
 skips are unassessed, not failures. Inspect's `.eval` archives use zstd, which
 Python reads from 3.14. On earlier versions, run Inspect with
 `--log-format json` or convert with `inspect log dump LOG.eval > LOG.json`.
+
+## pytest and Node JUnit files: measured behaviour
+
+Measured with files written by pytest 8.4.2 (`junit_family` `xunit1` and
+`xunit2`), pytest-xdist 3.9.0, pytest-rerunfailures 16.7 and Node 22.23.3
+`node --test --test-reporter=junit`. Other versions may write different XML.
+
+**pytest.** `xunit1`, `xunit2` and `-n 3` gave the same case IDs and the same
+changes. `classname` comes from the file path, so equal test names in two files
+stay separate.
+
+| In the run | How `diff` reads it |
+| --- | --- |
+| Setup, teardown or collection error | `<error>`: unassessed. In both runs with nothing else assessed, it blocks |
+| pytest-xdist worker crash | `<error>` on the test that was running |
+| `skip`, `xfail` | unassessed. A skip or xfail in both runs does not block |
+| Non-strict `xpass` | a plain pass: nothing in the file marks it |
+| Strict `xpass` | failed |
+| Parametrized ids | kept as written (`test_p[a b]`, `test_p[\xe9]`). An object parameter gets a positional id (`test_p[x3]`), so reordering parameters changes what it pairs with |
+| A test that errors and is new in the current run | `added`, which never blocks. This includes a new module that fails to import |
+
+**pytest-rerunfailures: the file loses the failed attempts.** Each rerun
+attempt is written as a `<testcase>` with no `failure` element, so it reads as a
+pass. A test that failed once and then passed reads 2/2. A test that failed all
+three attempts reads 2/3, so against a baseline that failed once without reruns
+it is reported as `improved`. EvalArc cannot recover this from the XML. Produce
+the gated JUnit file without `--reruns` or `flaky` markers.
+
+**Node: files and suites are not part of the ID.** Every testcase has
+`classname="test"` and no file attribute, so tests with the same name in
+different files or `describe` blocks count as attempts of one check. If one
+starts failing while its namesake starts passing, the count does not change and
+the gate passes. Use test names that are unique across the whole run. A failing
+`todo` test carries a `failure` element and reads as failed.
 
 ## Use the GitHub Action
 
