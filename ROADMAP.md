@@ -13,6 +13,10 @@ This proposed roadmap supersedes the priorities in the earlier [version roadmap]
 
 **Next quarter:** EA-01 first. Take one Inspect AI and one promptfoo or JUnit export made by the real tool, gate them from a clean checkout, and write down every lost field and unsupported case. For EA-02, do not ship another single-field message: check all remaining fields of one format in one change, or change nothing. No new import format or provider before EA-01 has its evidence.
 
+**Order set 2026-12-30, from the user's side:** first, have three engineers gate an export of their own in CI (EA-01). The invitation is a public or direct message and needs the owner's approval before it is sent.
+
+Later candidate, not verified: read Inspect's default `.eval` log before Python 3.14 without a manual `inspect log dump`, if it can be done without adding a required dependency (EA-01).
+
 ## User and outcome
 
 For an engineer changing an agent or model, answer **which important behaviors regressed, what evidence supports that decision, and should this change pass CI?**
