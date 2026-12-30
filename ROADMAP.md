@@ -1,8 +1,17 @@
 # EvalArc roadmap
 
-Updated: 2026-09-29 · Owner: NoteFlowAI maintainer · Review: weekly; reassess priorities monthly.
+Updated: 2026-12-30 · Owner: NoteFlowAI maintainer · Review: weekly; reassess priorities monthly.
 
 This proposed roadmap supersedes the priorities in the earlier [version roadmap](docs/roadmap.md). Now / Next / Later is a sequence of evidence gates, not a release-date promise.
+
+## Status 2026-12-30
+
+- Latest release: v0.23.14. 2 stars, 1 unique visitor in the last 14 days (GitHub traffic).
+- This file was last dated 2026-09-29. The nightly controller treats a roadmap older than 35 days as stale and then allows fixes only. The releases from 2026-11-07 to 2026-12-26 are all fixes, mostly naming one malformed input field at a time.
+- No outside first-use attempt or real export from another team is recorded (EA-01, EA-03).
+- The sections below this one were not re-reviewed today; their dates say when they were.
+
+**Next quarter:** EA-01 first. Take one Inspect AI and one promptfoo or JUnit export made by the real tool, gate them from a clean checkout, and write down every lost field and unsupported case. For EA-02, do not ship another single-field message: check all remaining fields of one format in one change, or change nothing. No new import format or provider before EA-01 has its evidence.
 
 ## User and outcome
 
