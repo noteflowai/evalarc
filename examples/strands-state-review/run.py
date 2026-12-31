@@ -19,7 +19,7 @@ SOURCE_HASHES = {
     "baseline": "4ec043dd1de0b0d852737cf6e8f2ebe04d517d0c945335e686773e00a8f970b5",
     "current": "40d0726cd8378b237c514d69b4fda9e4f00550dc3012f4c276a360f4deed25ad",
 }
-VERSIONS = {"strands-agents-evals": "1.3.0", "strands-agents": "1.56.0"}
+VERSIONS = {"strands-agents-evals": "1.3.0", "strands-agents": "1.71.0"}
 
 
 class TicketStateRule(Evaluator[str, str]):
